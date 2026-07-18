@@ -1,13 +1,17 @@
+# Pinned to the versions verified working locally (Python 3.13), so the
+# Streamlit Cloud build reproduces the same resolved set. Loosen with care.
+
 # Core app
-streamlit>=1.36
-pandas>=2.0
+streamlit==1.58.0
+pandas==3.0.3
+numpy==2.5.0          # ABI-matched to the pinned pandas
 
 # Power BI .pbix / .pbit parsing (data model, DAX, Power Query)
-pbixray>=0.3.3
+pbixray==0.13.0
 
 # Optional: richer, novice-friendly narrative via Claude.
 # Only needed if you toggle "Enhance with Claude" in the UI.
-anthropic>=0.40
+anthropic==0.115.0
 
 # Tableau (.twb/.twbx), Alteryx (.yxmd/.yxmc/.yxwz) and semantic models
 # (.bim/.tmdl/.json) use only the Python standard library
