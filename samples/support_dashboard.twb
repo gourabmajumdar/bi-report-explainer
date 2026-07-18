@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<workbook author='j.doe@contoso.com' version='18.1'>
+  <datasources>
+    <datasource caption='Support Tickets' name='federated.support'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='sqlprod01' name='sqlserver.support'>
+            <connection authentication='sspi' class='sqlserver' dbname='SupportDW' server='sqlprod01.contoso.local' username='svc_tableau' />
+          </named-connection>
+        </named-connections>
+        <relation connection='sqlserver.support' name='Tickets' table='[dbo].[FactTickets]' type='table' />
+        <relation connection='sqlserver.support' name='Customers' table='[dbo].[DimCustomer]' type='table' />
+      </connection>
+      <column caption='Ticket ID' datatype='integer' name='[Ticket ID]' role='dimension' />
+      <column caption='Created Date' datatype='date' name='[Created Date]' role='dimension' />
+      <column caption='Customer' datatype='string' name='[Customer]' role='dimension' />
+      <column caption='Status' datatype='string' name='[Status]' role='dimension' />
+      <column caption='Resolution Hours' datatype='real' name='[Resolution Hours]' role='measure' />
+      <column caption='CSAT Score' datatype='real' name='[CSAT Score]' role='measure' />
+      <column caption='Avg Resolution' datatype='real' name='[Calculation_1]' role='measure'>
+        <calculation class='tableau' formula='AVG([Resolution Hours])' />
+      </column>
+      <column caption='Churn Risk Flag' datatype='boolean' name='[Calculation_2]' role='dimension'>
+        <calculation class='tableau' formula='IIF([CSAT Score] &lt; 3, "At Risk", "Healthy")' />
+      </column>
+      <column caption='Tickets per Customer' datatype='real' name='[Calculation_3]' role='measure'>
+        <calculation class='tableau' formula='COUNTD([Ticket ID]) / COUNTD([Customer])' />
+      </column>
+    </datasource>
+    <datasource name='Parameters'>
+      <column caption='Date Range' datatype='integer' name='[Parameter 1]' />
+      <column caption='Region Filter' datatype='string' name='[Parameter 2]' />
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name='Ticket Volume Over Time' />
+    <worksheet name='CSAT by Customer' />
+    <worksheet name='Resolution Time Distribution' />
+  </worksheets>
+  <dashboards>
+    <dashboard name='Support Overview'>
+      <zones>
+        <zone name='Ticket Volume Over Time' />
+        <zone name='CSAT by Customer' />
+        <zone name='Resolution Time Distribution' />
+      </zones>
+    </dashboard>
+  </dashboards>
+</workbook>

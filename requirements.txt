@@ -1,0 +1,14 @@
+# Core app
+streamlit>=1.36
+pandas>=2.0
+
+# Power BI .pbix / .pbit parsing (data model, DAX, Power Query)
+pbixray>=0.3.3
+
+# Optional: richer, novice-friendly narrative via Claude.
+# Only needed if you toggle "Enhance with Claude" in the UI.
+anthropic>=0.40
+
+# Tableau (.twb/.twbx), Alteryx (.yxmd/.yxmc/.yxwz) and semantic models
+# (.bim/.tmdl/.json) use only the Python standard library
+# (zipfile, xml.etree, json) — no extra deps.

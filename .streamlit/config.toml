@@ -1,0 +1,11 @@
+# Streamlit configuration (committed — no secrets here).
+# Secrets like ANTHROPIC_API_KEY go in the Streamlit Cloud "Secrets" UI,
+# or locally in .streamlit/secrets.toml (which is git-ignored).
+
+[server]
+# BI files (especially .pbix) can be large. Default is 200 (MB).
+maxUploadSize = 400
+
+[theme]
+primaryColor = "#2563eb"
+base = "light"

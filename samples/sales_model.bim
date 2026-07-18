@@ -1,0 +1,97 @@
+{
+  "name": "SalesModel",
+  "createdTimestamp": "2025-11-03T09:12:00",
+  "model": {
+    "lastUpdate": "2026-06-28T14:40:00",
+    "annotations": [
+      { "name": "author", "value": "a.analyst@contoso.com" },
+      { "name": "PBIDesktopVersion", "value": "2.129.905.0 (25.03)" }
+    ],
+    "dataSources": [
+      {
+        "name": "SalesDW",
+        "connectionDetails": {
+          "protocol": "tds",
+          "address": { "server": "sqlprod01.contoso.local", "database": "SalesDW", "schema": "dbo" }
+        },
+        "credential": { "AuthenticationKind": "Windows" }
+      }
+    ],
+    "tables": [
+      {
+        "name": "Sales",
+        "columns": [
+          { "name": "OrderID", "dataType": "int64" },
+          { "name": "OrderDate", "dataType": "dateTime" },
+          { "name": "Revenue", "dataType": "double" },
+          { "name": "Quantity", "dataType": "int64" },
+          { "name": "CustomerID", "dataType": "int64" }
+        ],
+        "partitions": [
+          {
+            "name": "Sales",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Sql.Database(\"sqlprod01.contoso.local\", \"SalesDW\"),",
+                "    dbo_FactSales = Source{[Schema=\"dbo\",Item=\"FactSales\"]}[Data]",
+                "in",
+                "    dbo_FactSales"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Revenue",
+            "expression": "SUM ( Sales[Revenue] )"
+          },
+          {
+            "name": "Revenue YoY %",
+            "expression": "DIVIDE ( [Total Revenue] - CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ), CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ) )"
+          },
+          {
+            "name": "Avg Order Value",
+            "expression": "DIVIDE ( [Total Revenue], DISTINCTCOUNT ( Sales[OrderID] ) )"
+          }
+        ]
+      },
+      {
+        "name": "Customer",
+        "columns": [
+          { "name": "CustomerID", "dataType": "int64" },
+          { "name": "CustomerName", "dataType": "string" },
+          { "name": "Segment", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "Date",
+        "columns": [
+          { "name": "Date", "dataType": "dateTime" },
+          { "name": "Year", "dataType": "int64" },
+          { "name": "Month", "dataType": "string" }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales_Customer",
+        "fromTable": "Sales",
+        "fromColumn": "CustomerID",
+        "toTable": "Customer",
+        "toColumn": "CustomerID",
+        "toCardinality": "one"
+      },
+      {
+        "name": "Sales_Date",
+        "fromTable": "Sales",
+        "fromColumn": "OrderDate",
+        "toTable": "Date",
+        "toColumn": "Date",
+        "toCardinality": "one",
+        "crossFilteringBehavior": "bothDirections"
+      }
+    ]
+  }
+}
